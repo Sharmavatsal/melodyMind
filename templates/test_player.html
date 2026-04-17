@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Player</title>
+</head>
+<body>
+    <h1>Audio Player Test</h1>
+    
+    <h2>Test 1: Direct Audio Tag</h2>
+    <audio controls>
+        <source src="/static/uploads/20260415_222714_demon_slayer_infinity_.mp3" type="audio/mpeg">
+    </audio>
+    
+    <h2>Test 2: JavaScript Player</h2>
+    <button onclick="testPlay()">Play Song</button>
+    <audio id="testAudio"></audio>
+    
+    <h2>Test 3: Check File Path</h2>
+    <button onclick="checkFile()">Check File</button>
+    <div id="result"></div>
+    
+    <script>
+        function testPlay() {
+            const audio = document.getElementById('testAudio');
+            audio.src = '/static/uploads/20260415_222714_demon_slayer_infinity_.mp3';
+            audio.play().then(() => {
+                alert('Playing!');
+            }).catch(err => {
+                alert('Error: ' + err.message);
+            });
+        }
+        
+        async function checkFile() {
+            try {
+                const response = await fetch('/static/uploads/20260415_222714_demon_slayer_infinity_.mp3', {method: 'HEAD'});
+                document.getElementById('result').innerHTML = `
+                    Status: ${response.status}<br>
+                    OK: ${response.ok}<br>
+                    Type: ${response.headers.get('content-type')}
+                `;
+            } catch (err) {
+                document.getElementById('result').innerHTML = 'Error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>

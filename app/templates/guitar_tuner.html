@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Guitar Tuner - MelodyMind{% endblock %}
+
+{% block content %}
+<div class="tuner-container">
+    <div class="page-header">
+        <h1 class="page-title">Guitar Tuner</h1>
+        <p class="page-subtitle">Tune your guitar in real-time</p>
+    </div>
+
+    <div class="tuner-display">
+        <div class="tuner-note" id="noteDisplay">-</div>
+        <div class="tuner-frequency" id="frequencyDisplay">0 Hz</div>
+        <div class="tuner-meter">
+            <div class="tuner-needle" id="tunerNeedle"></div>
+        </div>
+        <div id="tuningStatus" style="font-size: 24px; margin-top: 16px; color: var(--text-secondary);">
+            Click "Start Tuner" to begin
+        </div>
+    </div>
+
+    <button id="startBtn" class="btn btn-primary" onclick="toggleTuner()">
+        <i class="fas fa-microphone"></i> Start Tuner
+    </button>
+
+    <div class="tuner-strings">
+        <div class="string-btn">E2<br>82 Hz</div>
+        <div class="string-btn">A2<br>110 Hz</div>
+        <div class="string-btn">D3<br>147 Hz</div>
+        <div class="string-btn">G3<br>196 Hz</div>
+        <div class="string-btn">B3<br>247 Hz</div>
+        <div class="string-btn">E4<br>330 Hz</div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/guitar-tuner.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,8 @@
+-> Steps to run the melodymind project
+	
+	# open cmd
+	# navigate to the project folder
+	# pip install flask werkzeug librosa scikit-learn numpy flask-socketio python-socketio eventlet
+	# python app.py
+	# once we get to see * Running on http://127.0.0.1:5000.....
+	# open browser and type http://localhost:5000

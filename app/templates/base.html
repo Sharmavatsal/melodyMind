@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MelodyMind{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-music"></i> MelodyMind
+        </div>
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/library" class="nav-link {% if request.endpoint == 'library' %}active{% endif %}">
+                        <i class="fas fa-book"></i>
+                        <span>Library</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/playlists" class="nav-link {% if request.endpoint == 'playlists' %}active{% endif %}">
+                        <i class="fas fa-list"></i>
+                        <span>Playlists</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/mood-generator" class="nav-link {% if request.endpoint == 'mood_generator' %}active{% endif %}">
+                        <i class="fas fa-smile"></i>
+                        <span>Mood Generator</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/guitar-tuner" class="nav-link {% if request.endpoint == 'guitar_tuner' %}active{% endif %}">
+                        <i class="fas fa-guitar"></i>
+                        <span>Guitar Tuner</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/virtual-piano" class="nav-link {% if request.endpoint == 'virtual_piano' %}active{% endif %}">
+                        <i class="fas fa-piano"></i>
+                        <span>Virtual Piano</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

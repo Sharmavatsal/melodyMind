@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-smile"></i> Mood-Based Playlist Generator</h2>
+    <p>Select your mood and we'll create the perfect playlist</p>
+</div>
+
+<div class="mood-selector">
+    <button class="mood-btn" data-mood="happy"><i class="fas fa-smile"></i> Happy</button>
+    <button class="mood-btn" data-mood="sad"><i class="fas fa-sad-tear"></i> Sad</button>
+    <button class="mood-btn" data-mood="energetic"><i class="fas fa-bolt"></i> Energetic</button>
+    <button class="mood-btn" data-mood="calm"><i class="fas fa-spa"></i> Calm</button>
+    <button class="mood-btn" data-mood="angry"><i class="fas fa-angry"></i> Angry</button>
+    <button class="mood-btn" data-mood="romantic"><i class="fas fa-heart"></i> Romantic</button>
+</div>
+
+<div id="moodPlaylist" class="song-grid"></div>
+
+<script>
+// Initialize mood generator page
+(function initMoodGeneratorPage() {
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const mood = btn.dataset.mood;
+            
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            try {
+                const response = await fetch('/api/mood-playlist', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({mood})
+                });
+                const songs = await response.json();
+                displaySongs(songs, 'moodPlaylist');
+            } catch (error) {
+                console.error('Error generating mood playlist:', error);
+            }
+        });
+    });
+})();
+</script>
+{% endblock %}

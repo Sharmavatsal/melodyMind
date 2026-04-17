@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Playlists - MelodyMind{% endblock %}
+
+{% block content %}
+<div class="playlist-header">
+    <div>
+        <h1 class="page-title">Your Playlists</h1>
+        <p class="page-subtitle">{{ playlists|length }} playlists</p>
+    </div>
+    <button class="btn btn-primary" onclick="createPlaylist()">
+        <i class="fas fa-plus"></i> Create Playlist
+    </button>
+</div>
+
+<div class="card-grid">
+    {% for playlist in playlists %}
+    <a href="/playlist/{{ playlist.id }}" class="card" style="text-decoration: none; color: inherit;">
+        <div class="card-image">
+            <i class="fas fa-list-music"></i>
+        </div>
+        <div class="card-title">{{ playlist.name }}</div>
+        <div class="card-subtitle">{{ playlist.song_count }} songs</div>
+        {% if playlist.mood_tag %}
+        <div class="card-subtitle" style="margin-top: 8px;">
+            <span style="background: var(--accent); color: #000; padding: 4px 8px; border-radius: 4px; font-size: 12px;">
+                {{ playlist.mood_tag }}
+            </span>
+        </div>
+        {% endif %}
+    </a>
+    {% endfor %}
+</div>
+
+<script>
+function createPlaylist() {
+    const name = prompt('Enter playlist name:');
+    if (name) {
+        fetch('/api/create-playlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, song_ids: [] })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

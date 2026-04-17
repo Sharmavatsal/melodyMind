@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Library - MelodyMind{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Your Music Library</h1>
+    <p class="page-subtitle">{{ songs|length }} songs</p>
+</div>
+
+<!-- Upload Form -->
+<div class="upload-form">
+    <h3 style="margin-bottom: 24px;">Upload New Song</h3>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <div class="form-group">
+            <label class="form-label">Audio File (MP3/WAV)</label>
+            <input type="file" name="file" class="form-input" accept=".mp3,.wav,.ogg" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-input" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Artist</label>
+            <input type="text" name="artist" class="form-input" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Genre (optional - will auto-detect)</label>
+            <input type="text" name="genre" class="form-input" placeholder="Leave blank for auto-detection">
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Upload Song
+        </button>
+        <div id="uploadStatus" style="margin-top: 16px;"></div>
+    </form>
+</div>
+
+<!-- Song List -->
+<div class="song-list">
+    {% for song in songs %}
+    <div class="song-item">
+        <div class="song-number">{{ loop.index }}</div>
+        <div class="song-info">
+            <div class="song-title">{{ song.title }}</div>
+            <div class="song-artist">{{ song.artist }} • {{ song.genre }}</div>
+        </div>
+        <div class="song-actions">
+            <button class="icon-btn" onclick="playSong({{ song.id }}, '{{ song.file_path }}')">
+                <i class="fas fa-play"></i>
+            </button>
+            <a href="/api/download/{{ song.id }}" class="icon-btn">
+                <i class="fas fa-download"></i>
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const status = document.getElementById('uploadStatus');
+    
+    status.innerHTML = '<p style="color: var(--accent);">Uploading and detecting genre...</p>';
+    
+    try {
+        const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            status.innerHTML = `<p style="color: var(--accent);">✓ Upload successful! Detected genre: ${data.genre}</p>`;
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            status.innerHTML = `<p style="color: #ff4444;">Error: ${data.error}</p>`;
+        }
+    } catch (error) {
+        status.innerHTML = `<p style="color: #ff4444;">Error: ${error.message}</p>`;
+    }
+});
+
+function playSong(songId, filePath) {
+    fetch(`/api/play/${songId}`, { method: 'POST' });
+    alert('Playing: ' + filePath);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ playlist.name }} - MelodyMind{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ playlist.name }}</h1>
+    <p class="page-subtitle">{{ songs|length }} songs</p>
+</div>
+
+<div class="song-list">
+    {% for song in songs %}
+    <div class="song-item">
+        <div class="song-number">{{ loop.index }}</div>
+        <div class="song-info">
+            <div class="song-title">{{ song.title }}</div>
+            <div class="song-artist">{{ song.artist }} • {{ song.genre }}</div>
+        </div>
+        <div class="song-actions">
+            <button class="icon-btn" onclick="playSong({{ song.id }}, '{{ song.file_path }}')">
+                <i class="fas fa-play"></i>
+            </button>
+            <a href="/api/download/{{ song.id }}" class="icon-btn">
+                <i class="fas fa-download"></i>
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function playSong(songId, filePath) {
+    fetch(`/api/play/${songId}`, { method: 'POST' });
+    alert('Playing: ' + filePath);
+}
+</script>
+{% endblock %}

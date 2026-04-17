@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Mood Generator - MelodyMind{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Mood-Based Playlist Generator</h1>
+    <p class="page-subtitle">Select your mood and we'll create the perfect playlist</p>
+</div>
+
+<div class="mood-grid">
+    <div class="mood-btn" onclick="generateMoodPlaylist('happy')">
+        <div class="mood-icon">😊</div>
+        <div class="mood-label">Happy</div>
+    </div>
+    <div class="mood-btn" onclick="generateMoodPlaylist('sad')">
+        <div class="mood-icon">😢</div>
+        <div class="mood-label">Sad</div>
+    </div>
+    <div class="mood-btn" onclick="generateMoodPlaylist('energetic')">
+        <div class="mood-icon">⚡</div>
+        <div class="mood-label">Energetic</div>
+    </div>
+    <div class="mood-btn" onclick="generateMoodPlaylist('calm')">
+        <div class="mood-icon">😌</div>
+        <div class="mood-label">Calm</div>
+    </div>
+    <div class="mood-btn" onclick="generateMoodPlaylist('angry')">
+        <div class="mood-icon">😠</div>
+        <div class="mood-label">Angry</div>
+    </div>
+    <div class="mood-btn" onclick="generateMoodPlaylist('romantic')">
+        <div class="mood-icon">❤️</div>
+        <div class="mood-label">Romantic</div>
+    </div>
+</div>
+
+<div id="playlistResult"></div>
+
+<script>
+async function generateMoodPlaylist(mood) {
+    const resultDiv = document.getElementById('playlistResult');
+    resultDiv.innerHTML = '<p style="color: var(--accent);">Generating playlist...</p>';
+    
+    try {
+        const response = await fetch('/api/mood-playlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mood })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            let html = `
+                <h2 style="margin: 32px 0 24px;">${mood.charAt(0).toUpperCase() + mood.slice(1)} Vibes Playlist</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">${data.songs.length} songs</p>
+                <div class="song-list">
+            `;
+            
+            data.songs.forEach((song, index) => {
+                html += `
+                    <div class="song-item">
+                        <div class="song-number">${index + 1}</div>
+                        <div class="song-info">
+                            <div class="song-title">${song.title}</div>
+                            <div class="song-artist">${song.artist} • ${song.genre}</div>
+                        </div>
+                        <div class="song-actions">
+                            <button class="icon-btn" onclick="playSong(${song.id}, '${song.file_path}')">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            html += `<a href="/playlist/${data.playlist_id}" class="btn btn-primary" style="margin-top: 24px;">View Full Playlist</a>`;
+            
+            resultDiv.innerHTML = html;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `<p style="color: #ff4444;">Error: ${error.message}</p>`;
+    }
+}
+
+function playSong(songId, filePath) {
+    fetch(`/api/play/${songId}`, { method: 'POST' });
+    alert('Playing: ' + filePath);
+}
+</script>
+{% endblock %}

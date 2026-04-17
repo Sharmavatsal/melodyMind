@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Welcome to MelodyMind</h2>
+    <p>Your AI-powered music companion</p>
+</div>
+
+<section class="recommendations-section">
+    <h3><i class="fas fa-magic"></i> Recommended For You</h3>
+    <div id="recommendations" class="song-grid"></div>
+</section>
+
+<section class="upload-section">
+    <h3><i class="fas fa-upload"></i> Upload New Song</h3>
+    <form id="uploadForm" class="upload-form">
+        <div class="form-group">
+            <label>Audio File (MP3/WAV) - Max 50MB</label>
+            <input type="file" name="file" accept=".mp3,.wav" required>
+        </div>
+        <div class="form-group">
+            <label>Title *</label>
+            <input type="text" name="title" placeholder="Song Title" required>
+        </div>
+        <div class="form-group">
+            <label>Artist *</label>
+            <input type="text" name="artist" placeholder="Artist Name" required>
+        </div>
+        <div class="form-group">
+            <label>Genre (optional - will auto-detect)</label>
+            <input type="text" name="genre" placeholder="e.g., Pop, Rock, Jazz">
+        </div>
+        <button type="submit" class="btn-primary" id="uploadBtn">
+            <i class="fas fa-upload"></i> Upload Song
+        </button>
+        <div id="uploadStatus" style="margin-top: 15px; color: #1db954;"></div>
+    </form>
+</section>
+
+<script>
+// Initialize home page
+(function initHomePage() {
+    loadRecommendations();
+    
+    const uploadForm = document.getElementById('uploadForm');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const uploadBtn = document.getElementById('uploadBtn');
+            const uploadStatus = document.getElementById('uploadStatus');
+            
+            // Validate
+            if (!formData.get('title') || !formData.get('artist')) {
+                uploadStatus.style.color = '#ff4444';
+                uploadStatus.textContent = 'Please fill in title and artist';
+                return;
+            }
+            
+            if (!formData.get('file') || formData.get('file').size === 0) {
+                uploadStatus.style.color = '#ff4444';
+                uploadStatus.textContent = 'Please select an audio file';
+                return;
+            }
+            
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            uploadStatus.style.color = '#1db954';
+            uploadStatus.textContent = 'Uploading and detecting genre...';
+            
+            try {
+                const response = await fetch('/api/songs/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    uploadStatus.style.color = '#1db954';
+                    uploadStatus.textContent = `✓ Song uploaded! Genre detected: ${data.detected_genre}`;
+                    e.target.reset();
+                    
+                    // Reload recommendations after 1 second
+                    setTimeout(() => {
+                        loadRecommendations();
+                        uploadStatus.textContent = '';
+                    }, 2000);
+                } else {
+                    uploadStatus.style.color = '#ff4444';
+                    uploadStatus.textContent = `Error: ${data.error || 'Upload failed'}`;
+                }
+            } catch (error) {
+                uploadStatus.style.color = '#ff4444';
+                uploadStatus.textContent = `Error: ${error.message}`;
+                console.error('Upload error:', error);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Song';
+            }
+        });
+    }
+})();
+
+async function loadRecommendations() {
+    try {
+        const response = await fetch('/api/recommendations');
+        const songs = await response.json();
+        displaySongs(songs, 'recommendations');
+    } catch (error) {
+        console.error('Error loading recommendations:', error);
+    }
+}
+</script>
+{% endblock %}

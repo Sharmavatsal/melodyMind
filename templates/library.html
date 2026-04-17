@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-book"></i> Music Library</h2>
+    <p>All your uploaded songs</p>
+</div>
+
+<div id="library" class="song-grid"></div>
+
+<script>
+// Initialize library page
+(function initLibraryPage() {
+    loadLibrary();
+})();
+
+async function loadLibrary() {
+    try {
+        const response = await fetch('/api/songs');
+        const songs = await response.json();
+        displaySongs(songs, 'library');
+    } catch (error) {
+        console.error('Error loading library:', error);
+    }
+}
+</script>
+{% endblock %}

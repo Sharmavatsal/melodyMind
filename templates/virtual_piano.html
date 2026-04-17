@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-piano"></i> Virtual Piano</h2>
+    <p>🎹 Play piano with your keyboard or mouse - 3 octaves (C3 to B5)</p>
+</div>
+
+<div class="piano-container">
+    <div class="keyboard-hints">
+        <p><strong>Lower Octave (C3-B3):</strong> Z X C V B N M</p>
+        <p><strong>Middle Octave (C4-B4):</strong> A S D F G H J</p>
+        <p><strong>Upper Octave (C5-B5):</strong> Q W E R T Y U</p>
+        <p><strong>Black Keys:</strong> 2 3 5 6 7 9 0 (for middle octave)</p>
+    </div>
+    
+    <div id="piano" class="piano"></div>
+    
+    <div class="demo-songs">
+        <h3>🎵 Demo Songs - Try Playing These!</h3>
+        
+        <div class="song-demo">
+            <h4>🎂 Happy Birthday</h4>
+            <div class="song-notes">
+                <span class="note">A</span>
+                <span class="note">A</span>
+                <span class="note">S</span>
+                <span class="note">A</span>
+                <span class="note">F</span>
+                <span class="note">D</span>
+                <span class="separator">|</span>
+                <span class="note">A</span>
+                <span class="note">A</span>
+                <span class="note">S</span>
+                <span class="note">A</span>
+                <span class="note">G</span>
+                <span class="note">F</span>
+            </div>
+            <button class="play-demo-btn" onclick="playDemoSong('birthday')">
+                <i class="fas fa-play"></i> Play Demo
+            </button>
+        </div>
+        
+        <div class="song-demo">
+            <h4>🎄 Jingle Bells (Chorus)</h4>
+            <div class="song-notes">
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="separator">-</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="separator">-</span>
+                <span class="note">D</span>
+                <span class="note">G</span>
+                <span class="note">A</span>
+                <span class="note">S</span>
+                <span class="note">D</span>
+            </div>
+            <button class="play-demo-btn" onclick="playDemoSong('jingle')">
+                <i class="fas fa-play"></i> Play Demo
+            </button>
+        </div>
+        
+        <div class="song-demo">
+            <h4>🎹 Mary Had a Little Lamb</h4>
+            <div class="song-notes">
+                <span class="note">D</span>
+                <span class="note">S</span>
+                <span class="note">A</span>
+                <span class="note">S</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="separator">-</span>
+                <span class="note">S</span>
+                <span class="note">S</span>
+                <span class="note">S</span>
+                <span class="separator">-</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+                <span class="note">D</span>
+            </div>
+            <button class="play-demo-btn" onclick="playDemoSong('mary')">
+                <i class="fas fa-play"></i> Play Demo
+            </button>
+        </div>
+        
+        <div class="song-demo">
+            <h4>🌙 Für Elise (Opening)</h4>
+            <div class="song-notes">
+                <span class="note">D</span>
+                <span class="note">3</span>
+                <span class="note">D</span>
+                <span class="note">3</span>
+                <span class="note">D</span>
+                <span class="note">S</span>
+                <span class="note">F</span>
+                <span class="note">A</span>
+            </div>
+            <button class="play-demo-btn" onclick="playDemoSong('elise')">
+                <i class="fas fa-play"></i> Play Demo
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize virtual piano immediately
+(function initVirtualPiano() {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    // 3 octaves of piano keys (C3 to B5) - 36 keys total
+    const notes = [
+        // Octave 3 (C3-B3) - Lower octave
+        { note: 'C3', freq: 130.81, key: 'Z', type: 'white' },
+        { note: 'C#3', freq: 138.59, key: null, type: 'black' },
+        { note: 'D3', freq: 146.83, key: 'X', type: 'white' },
+        { note: 'D#3', freq: 155.56, key: null, type: 'black' },
+        { note: 'E3', freq: 164.81, key: 'C', type: 'white' },
+        { note: 'F3', freq: 174.61, key: 'V', type: 'white' },
+        { note: 'F#3', freq: 185.00, key: null, type: 'black' },
+        { note: 'G3', freq: 196.00, key: 'B', type: 'white' },
+        { note: 'G#3', freq: 207.65, key: null, type: 'black' },
+        { note: 'A3', freq: 220.00, key: 'N', type: 'white' },
+        { note: 'A#3', freq: 233.08, key: null, type: 'black' },
+        { note: 'B3', freq: 246.94, key: 'M', type: 'white' },
+        
+        // Octave 4 (C4-B4) - Middle C octave
+        { note: 'C4', freq: 261.63, key: 'A', type: 'white' },
+        { note: 'C#4', freq: 277.18, key: '2', type: 'black' },
+        { note: 'D4', freq: 293.66, key: 'S', type: 'white' },
+        { note: 'D#4', freq: 311.13, key: '3', type: 'black' },
+        { note: 'E4', freq: 329.63, key: 'D', type: 'white' },
+        { note: 'F4', freq: 349.23, key: 'F', type: 'white' },
+        { note: 'F#4', freq: 369.99, key: '5', type: 'black' },
+        { note: 'G4', freq: 392.00, key: 'G', type: 'white' },
+        { note: 'G#4', freq: 415.30, key: '6', type: 'black' },
+        { note: 'A4', freq: 440.00, key: 'H', type: 'white' },
+        { note: 'A#4', freq: 466.16, key: '7', type: 'black' },
+        { note: 'B4', freq: 493.88, key: 'J', type: 'white' },
+        
+        // Octave 5 (C5-B5) - Upper octave
+        { note: 'C5', freq: 523.25, key: 'Q', type: 'white' },
+        { note: 'C#5', freq: 554.37, key: '9', type: 'black' },
+        { note: 'D5', freq: 587.33, key: 'W', type: 'white' },
+        { note: 'D#5', freq: 622.25, key: '0', type: 'black' },
+        { note: 'E5', freq: 659.25, key: 'E', type: 'white' },
+        { note: 'F5', freq: 698.46, key: 'R', type: 'white' },
+        { note: 'F#5', freq: 739.99, key: null, type: 'black' },
+        { note: 'G5', freq: 783.99, key: 'T', type: 'white' },
+        { note: 'G#5', freq: 830.61, key: null, type: 'black' },
+        { note: 'A5', freq: 880.00, key: 'Y', type: 'white' },
+        { note: 'A#5', freq: 932.33, key: null, type: 'black' },
+        { note: 'B5', freq: 987.77, key: 'U', type: 'white' }
+    ];
+
+    // Demo songs with timing
+    const demoSongs = {
+        birthday: [
+            { key: 'A', duration: 300 },
+            { key: 'A', duration: 200 },
+            { key: 'S', duration: 500 },
+            { key: 'A', duration: 500 },
+            { key: 'F', duration: 500 },
+            { key: 'D', duration: 800 },
+            { key: null, duration: 200 },
+            { key: 'A', duration: 300 },
+            { key: 'A', duration: 200 },
+            { key: 'S', duration: 500 },
+            { key: 'A', duration: 500 },
+            { key: 'G', duration: 500 },
+            { key: 'F', duration: 800 }
+        ],
+        jingle: [
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 600 },
+            { key: null, duration: 200 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 600 },
+            { key: null, duration: 200 },
+            { key: 'D', duration: 400 },
+            { key: 'G', duration: 400 },
+            { key: 'A', duration: 400 },
+            { key: 'S', duration: 400 },
+            { key: 'D', duration: 800 }
+        ],
+        mary: [
+            { key: 'D', duration: 400 },
+            { key: 'S', duration: 400 },
+            { key: 'A', duration: 400 },
+            { key: 'S', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 600 },
+            { key: null, duration: 200 },
+            { key: 'S', duration: 400 },
+            { key: 'S', duration: 400 },
+            { key: 'S', duration: 600 },
+            { key: null, duration: 200 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: 'D', duration: 600 }
+        ],
+        elise: [
+            { key: 'D', duration: 400 },
+            { key: '3', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: '3', duration: 400 },
+            { key: 'D', duration: 400 },
+            { key: 'S', duration: 400 },
+            { key: 'F', duration: 400 },
+            { key: 'A', duration: 800 }
+        ]
+    };
+
+    function createPiano() {
+        const piano = document.getElementById('piano');
+        if (!piano) {
+            console.error('Piano container not found!');
+            return;
+        }
+        
+        piano.innerHTML = '';
+        piano.style.display = 'flex';
+        piano.style.justifyContent = 'center';
+        piano.style.position = 'relative';
+        piano.style.height = '250px';
+        piano.style.margin = '30px auto';
+        
+        let whiteKeyIndex = 0;
+        const keyWidth = 60;
+        const whiteKeyHeight = 220;
+        const blackKeyHeight = 140;
+        
+        notes.forEach((noteData, index) => {
+            const key = document.createElement('div');
+            key.className = noteData.type === 'white' ? 'key white-key' : 'key black-key';
+            key.dataset.note = noteData.note;
+            key.dataset.freq = noteData.freq;
+            if (noteData.key) {
+                key.dataset.key = noteData.key;
+            }
+            
+            const label = document.createElement('span');
+            label.className = 'key-label';
+            label.textContent = noteData.key || '';
+            label.style.fontSize = '14px';
+            label.style.fontWeight = 'bold';
+            key.appendChild(label);
+            
+            if (noteData.type === 'white') {
+                key.style.width = keyWidth + 'px';
+                key.style.height = whiteKeyHeight + 'px';
+                key.style.position = 'relative';
+                piano.appendChild(key);
+                whiteKeyIndex++;
+            } else {
+                key.style.width = (keyWidth * 0.6) + 'px';
+                key.style.height = blackKeyHeight + 'px';
+                key.style.position = 'absolute';
+                key.style.left = `${(whiteKeyIndex * keyWidth) - (keyWidth * 0.3)}px`;
+                key.style.zIndex = '2';
+                piano.appendChild(key);
+            }
+            
+            // Mouse events
+            key.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                playNote(noteData.freq, key);
+            });
+            key.addEventListener('mouseup', (e) => {
+                e.preventDefault();
+                stopNote(key);
+            });
+            key.addEventListener('mouseleave', (e) => {
+                stopNote(key);
+            });
+            
+            // Touch events for mobile
+            key.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                playNote(noteData.freq, key);
+            });
+            key.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                stopNote(key);
+            });
+        });
+        
+        console.log(`🎹 Piano created with ${notes.length} keys (3 octaves)`);
+    }
+
+    let activeOscillators = new Map();
+
+    function playNote(frequency, keyElement) {
+        const keyId = keyElement.dataset.note;
+        
+        // Stop existing oscillator for this key
+        if (activeOscillators.has(keyId)) {
+            try {
+                const oldOsc = activeOscillators.get(keyId);
+                oldOsc.osc.stop();
+                activeOscillators.delete(keyId);
+            } catch (e) {
+                // Ignore
+            }
+        }
+        
+        keyElement.classList.add('active');
+        
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 2);
+        
+        activeOscillators.set(keyId, { osc: oscillator, gain: gainNode });
+        
+        // Clean up after note ends
+        setTimeout(() => {
+            activeOscillators.delete(keyId);
+        }, 2000);
+    }
+
+    function stopNote(keyElement) {
+        keyElement.classList.remove('active');
+    }
+
+    // Keyboard event listeners
+    const pressedKeys = new Set();
+    
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+            return;
+        }
+        
+        if (e.repeat) return;
+        
+        const key = e.key.toUpperCase();
+        
+        if (pressedKeys.has(key)) return;
+        pressedKeys.add(key);
+        
+        const noteData = notes.find(n => n.key === key);
+        
+        if (noteData) {
+            const keyElement = document.querySelector(`[data-key="${key}"]`);
+            if (keyElement) {
+                playNote(noteData.freq, keyElement);
+            }
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+            return;
+        }
+        
+        const key = e.key.toUpperCase();
+        pressedKeys.delete(key);
+        
+        const keyElement = document.querySelector(`[data-key="${key}"]`);
+        if (keyElement) {
+            stopNote(keyElement);
+        }
+    });
+
+    // Play demo song function
+    let isPlayingDemo = false;
+    
+    window.playDemoSong = async function(songName) {
+        if (isPlayingDemo) {
+            alert('A demo is already playing. Please wait...');
+            return;
+        }
+        
+        const song = demoSongs[songName];
+        if (!song) {
+            console.error('Song not found:', songName);
+            return;
+        }
+        
+        isPlayingDemo = true;
+        console.log('🎵 Playing demo:', songName);
+        
+        for (const note of song) {
+            if (note.key) {
+                const noteData = notes.find(n => n.key === note.key);
+                if (noteData) {
+                    const keyElement = document.querySelector(`[data-key="${note.key}"]`);
+                    if (keyElement) {
+                        playNote(noteData.freq, keyElement);
+                        await sleep(note.duration - 50);
+                        stopNote(keyElement);
+                        await sleep(50);
+                    }
+                }
+            } else {
+                // Rest (pause)
+                await sleep(note.duration);
+            }
+        }
+        
+        isPlayingDemo = false;
+        console.log('✓ Demo finished');
+    };
+    
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Create the piano
+    createPiano();
+})();
+</script>
+
+<style>
+.demo-songs {
+    margin-top: 40px;
+    padding: 30px;
+    background: #1a1a1a;
+    border-radius: 12px;
+    border: 1px solid #333;
+}
+
+.demo-songs h3 {
+    color: #1db954;
+    margin-bottom: 25px;
+    font-size: 24px;
+    text-align: center;
+}
+
+.song-demo {
+    background: #282828;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #404040;
+}
+
+.song-demo h4 {
+    color: #fff;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.song-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+    padding: 15px;
+    background: #1a1a1a;
+    border-radius: 6px;
+    min-height: 50px;
+    align-items: center;
+}
+
+.song-notes .note {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 35px;
+    height: 35px;
+    background: linear-gradient(to bottom, #fff 0%, #e0e0e0 100%);
+    border: 2px solid #333;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #000;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    transition: all 0.1s;
+}
+
+.song-notes .note:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(29, 185, 84, 0.4);
+}
+
+.song-notes .separator {
+    color: #666;
+    font-size: 20px;
+    margin: 0 5px;
+}
+
+.play-demo-btn {
+    background: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(29, 185, 84, 0.3);
+}
+
+.play-demo-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(29, 185, 84, 0.5);
+}
+
+.play-demo-btn:active {
+    transform: translateY(0);
+}
+
+.play-demo-btn i {
+    margin-right: 8px;
+}
+</style>
+{% endblock %}

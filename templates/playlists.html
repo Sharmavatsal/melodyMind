@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-list"></i> Playlists</h2>
+    <button id="createPlaylistBtn" class="btn-primary"><i class="fas fa-plus"></i> Create Playlist</button>
+</div>
+
+<div id="playlistsView">
+    <div id="playlists" class="playlist-grid"></div>
+</div>
+
+<div id="playlistDetailView" style="display: none;">
+    <button id="backToPlaylists" class="btn-secondary" style="margin-bottom: 20px;">
+        <i class="fas fa-arrow-left"></i> Back to Playlists
+    </button>
+    <div class="page-header">
+        <h2 id="playlistDetailTitle"></h2>
+        <button id="addSongsBtn" class="btn-primary"><i class="fas fa-plus"></i> Add Songs</button>
+    </div>
+    <div id="playlistSongs" class="song-grid"></div>
+</div>
+
+<!-- Create Playlist Modal -->
+<div id="playlistModal" class="modal">
+    <div class="modal-content">
+        <span class="close" data-modal="playlistModal">&times;</span>
+        <h3>Create New Playlist</h3>
+        <form id="createPlaylistForm">
+            <div class="form-group">
+                <input type="text" name="name" placeholder="Playlist Name" required>
+            </div>
+            <button type="submit" class="btn-primary">Create</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Songs Modal -->
+<div id="addSongsModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+        <span class="close" data-modal="addSongsModal">&times;</span>
+        <h3>Add Songs to Playlist</h3>
+        <div id="availableSongs" class="song-grid" style="max-height: 400px; overflow-y: auto;"></div>
+    </div>
+</div>
+
+<script>
+let currentPlaylistId = null;
+
+// Initialize playlists page
+(function initPlaylistsPage() {
+    loadPlaylists();
+    
+    // Modal handlers
+    document.querySelectorAll('.close').forEach(closeBtn => {
+        closeBtn.onclick = () => {
+            const modalId = closeBtn.dataset.modal;
+            document.getElementById(modalId).style.display = 'none';
+        };
+    });
+    
+    window.onclick = (e) => {
+        if (e.target.classList.contains('modal')) {
+            e.target.style.display = 'none';
+        }
+    };
+    
+    const createPlaylistBtn = document.getElementById('createPlaylistBtn');
+    if (createPlaylistBtn) {
+        createPlaylistBtn.onclick = () => {
+            document.getElementById('playlistModal').style.display = 'block';
+        };
+    }
+    
+    const backToPlaylists = document.getElementById('backToPlaylists');
+    if (backToPlaylists) {
+        backToPlaylists.onclick = () => {
+            document.getElementById('playlistDetailView').style.display = 'none';
+            document.getElementById('playlistsView').style.display = 'block';
+            loadPlaylists();
+        };
+    }
+    
+    const addSongsBtn = document.getElementById('addSongsBtn');
+    if (addSongsBtn) {
+        addSongsBtn.onclick = async () => {
+            await loadAvailableSongs();
+            document.getElementById('addSongsModal').style.display = 'block';
+        };
+    }
+    
+    const createPlaylistForm = document.getElementById('createPlaylistForm');
+    if (createPlaylistForm) {
+        createPlaylistForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/api/playlists', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name: formData.get('name')})
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('playlistModal').style.display = 'none';
+                    e.target.reset();
+                    loadPlaylists();
+                }
+            } catch (error) {
+                alert('Failed to create playlist');
+            }
+        });
+    }
+})();
+
+async function loadPlaylists() {
+    try {
+        const response = await fetch('/api/playlists');
+        const playlists = await response.json();
+        
+        const container = document.getElementById('playlists');
+        if (playlists.length === 0) {
+            container.innerHTML = '<p style="color: #b3b3b3;">No playlists yet. Create one!</p>';
+            return;
+        }
+        
+        container.innerHTML = playlists.map(p => `
+            <div class="playlist-card" onclick="viewPlaylist(${p.id}, '${p.name.replace(/'/g, "\\'")}')">
+                <i class="fas fa-music"></i>
+                <h3>${p.name}</h3>
+                <p>Created: ${new Date(p.created_date).toLocaleDateString()}</p>
+                ${p.mood_tag ? `<span class="mood-tag">${p.mood_tag}</span>` : ''}
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading playlists:', error);
+    }
+}
+
+async function viewPlaylist(playlistId, playlistName) {
+    currentPlaylistId = playlistId;
+    document.getElementById('playlistDetailTitle').textContent = playlistName;
+    document.getElementById('playlistsView').style.display = 'none';
+    document.getElementById('playlistDetailView').style.display = 'block';
+    
+    await loadPlaylistSongs(playlistId);
+}
+
+async function loadPlaylistSongs(playlistId) {
+    try {
+        const response = await fetch(`/api/playlists/${playlistId}/songs`);
+        const songs = await response.json();
+        
+        const container = document.getElementById('playlistSongs');
+        if (songs.length === 0) {
+            container.innerHTML = '<p style="color: #b3b3b3;">No songs in this playlist. Add some!</p>';
+            return;
+        }
+        
+        displaySongs(songs, 'playlistSongs');
+    } catch (error) {
+        console.error('Error loading playlist songs:', error);
+    }
+}
+
+async function loadAvailableSongs() {
+    try {
+        const response = await fetch('/api/songs');
+        const songs = await response.json();
+        
+        const container = document.getElementById('availableSongs');
+        if (songs.length === 0) {
+            container.innerHTML = '<p style="color: #b3b3b3;">No songs available. Upload some first!</p>';
+            return;
+        }
+        
+        container.innerHTML = songs.map(song => `
+            <div class="song-card" style="cursor: pointer;" onclick="addSongToPlaylist(${song.id})">
+                <div class="album-art">
+                    <i class="fas fa-music"></i>
+                    <button class="play-btn" onclick="event.stopPropagation(); addSongToPlaylist(${song.id})">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <h3>${song.title}</h3>
+                <p><i class="fas fa-user"></i> ${song.artist}</p>
+                <p><i class="fas fa-tag"></i> ${song.genre || 'Unknown'}</p>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading songs:', error);
+    }
+}
+
+async function addSongToPlaylist(songId) {
+    if (!currentPlaylistId) return;
+    
+    try {
+        const response = await fetch(`/api/playlists/${currentPlaylistId}/songs`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({song_id: songId})
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('Song added to playlist!');
+            document.getElementById('addSongsModal').style.display = 'none';
+            await loadPlaylistSongs(currentPlaylistId);
+        }
+    } catch (error) {
+        alert('Failed to add song to playlist');
+    }
+}
+</script>
+{% endblock %}

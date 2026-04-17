@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.db
+*.pkl
+*.npy
+static/uploads/*
+!static/uploads/.gitkeep
+.DS_Store
+.vscode/
+*.log
